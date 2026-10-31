@@ -53,7 +53,11 @@
             voiceChatDoubleClick.enable = true;
             volumeBooster.enable = true;
             youtubeAdblock.enable = true;
-            webKeybinds.enable = true;
+            webKeybinds = {
+              enable = true;
+              overrideCommonKeybinds = true;
+            };
+            webScreenShareFixes.enable = true;
           };
         };
         # @TODO: broken, need to fix
