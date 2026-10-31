@@ -64,6 +64,7 @@
         blender
         fluxpose
         darktable
+        qdiskinfo
       ];
       fonts.fontconfig.enable = true;
     };
