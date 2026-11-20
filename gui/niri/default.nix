@@ -13,9 +13,6 @@
   programs.niri.enable = true;
   environment.variables = {
     NIXOS_OZONE_WL = "1";
-    XDG_SESSION_TYPE = "wayland";
-    XDG_CURRENT_DESKTOP = "niri";
-    XDG_SESSION_DESKTOP = "niri";
     XDG_MENU_PREFIX = "plasma-"; # fixes dolphin not finding mime-types
     QT_QPA_PLATFORM = "wayland;xcb";
   };
@@ -30,7 +27,6 @@
     libsecret
     cage
     gamescope
-    nautilus
     xwayland-satellite-unstable
     playerctl
     brightnessctl
@@ -45,6 +41,7 @@
     kdePackages.breeze
     adwaita-qt
     adwaita-qt6
+    adwaita-icon-theme
   ];
 
   # darkmode
@@ -81,6 +78,9 @@
 
   # polkit systemd setup https://yalter.github.io/niri/Important-Software.html#authentication-agent
   security.polkit.enable = true;
+  # disable niri flake polkit agent
+  systemd.user.services.niri-flake-polkit.enable = false;
+
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "gnome-polkit-authentication-agent-1";
     wantedBy = [ "graphical-session.target" ];
@@ -170,14 +170,26 @@
       dconf.settings."org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
       };
+      home.pointerCursor = {
+        enable = true;
+        package = pkgs.adwaita-icon-theme;
+        name = "Adwaita";
+        size = 24;
+        gtk.enable = true;
+        x11.enable = true;
+      };
 
       programs.niri = {
-        config = ''
-          ${lib.fileContents ./niri-config.kdl}
-        '';
-        settings.xwayland-satellite = {
-          enable = true;
-          path = "${pkgs.xwayland-satellite-unstable}/bin/xwayland-satellite";
+        settings = {
+          includes = [ ./niri-config.kdl ];
+          cursor = {
+            theme = "Adwaita";
+            size = 24;
+          };
+          xwayland-satellite = {
+            enable = true;
+            path = "${pkgs.xwayland-satellite-unstable}/bin/xwayland-satellite";
+          };
         };
       };
     };
