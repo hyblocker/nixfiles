@@ -1,6 +1,8 @@
 {
   pkgs ? import <nixpkgs> { },
   refreshRate ? 60, # in Hz
+  sampleRate ? 44100, # in Hz
+  quantum ? 32, # PipeWire buffer size in frames
 }:
 
 let
@@ -100,7 +102,7 @@ pkgs.buildFHSEnv {
     pkgs: with pkgs; [
       glibcLocales
       winetricks
-      wineWowPackages.full
+      wineWow64Packages.stableFull
       wineasio
       vulkan-loader
       vulkan-tools
@@ -146,14 +148,16 @@ pkgs.buildFHSEnv {
     export PULSE_LATENCY_MSEC=37
     export WINEARCH="win64"
     export WINEPREFIX="$SDVX_HOME/wine"
-    export WINEDLLOVERRIDES="dxgi,d3d9=n,b,d3d11=n,b,mfplat=n,b,evr=n,b,wineasio=n,b"
-    export WINEDEBUG=-all
+    # export WINEDLLOVERRIDES="dxgi,d3d9,d3d11,mfplat,evr,wineasio=n,b"
+    export WINEDLLOVERRIDES="dxgi,d3d9,d3d11,mfplat,evr,wineasio=n,b;winealsa.drv=d"
+    # export WINEDEBUG=-all
+    export WINEDEBUG="''${WINEDEBUG:--all}"
     export DXVK_STATE_CACHE=1
     export DXVK_LOG_LEVEL=none
     export GST_PLUGIN_SYSTEM_PATH_1_0="${pkgs.gst_all_1.gstreamer.out}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-base}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-good}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-bad}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-ugly}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-libav}/lib/gstreamer-1.0"
 
-    if ! command -v wine64 >/dev/null; then
-      echo "ERROR: wine64 not found"
+    if ! command -v wine >/dev/null; then
+      echo "ERROR: wine not found"
       exit 1
     fi
 
@@ -186,7 +190,7 @@ pkgs.buildFHSEnv {
       chmod -R u+rwX "$SDVX_HOME/asphyxia/plugins/sdvx@asphyxia"
     fi
 
-    if [ ! -d "$WINEPREFIX" ]; then
+    if [ ! -f "$WINEPREFIX/.sdvx-setup-done" ]; then
       echo "Setting up Wine prefix..."
       wineboot --init
       
@@ -205,12 +209,9 @@ pkgs.buildFHSEnv {
       WINEASIO64_SO="${pkgs.wineasio}/lib/wine/x86_64-unix/wineasio64.dll.so"
       DEST64="$WINEPREFIX/drive_c/windows/system32/wineasio64.dll"
       ln -sf "$WINEASIO64_SO" "$DEST64"
-      wine64 regsvr32 /s "C:\windows\system32\wineasio64.dll"
+      wine 'C:\windows\system32\regsvr32.exe' /s 'C:\windows\system32\wineasio64.dll'
+      touch "$WINEPREFIX/.sdvx-setup-done"
 
-      WINEASIO32_SO="${pkgs.wineasio}/lib/wine/i386-unix/wineasio32.dll.so"
-      DEST32="$WINEPREFIX/drive_c/windows/syswow64/wineasio32.dll"
-      ln -sf "$WINEASIO32_SO" "$DEST32"
-      wine regsvr32 /s "C:\windows\syswow64\wineasio32.dll"
     fi
 
     # script may invoke either asphyxia, spicecfg, wineasio settings (for latency tuning) or the game
@@ -222,6 +223,9 @@ pkgs.buildFHSEnv {
       echo "Starting wineasio-settings..."
       cd "$SDVX_HOME/game"
       pw-jack wineasio-settings
+    elif [[ "$1" == "--wine" ]]; then
+      shift
+      wine "$@"
     elif [[ "$1" == "--config" ]]; then
       # for better compat temporarily set locale to japan
       export LANG="ja_JP.UTF-8"
@@ -229,7 +233,9 @@ pkgs.buildFHSEnv {
 
       echo "Starting Spice Configuration..."
       cd "$SDVX_HOME/game"
-      wine64 spicecfg.exe -cfgpath $SPICECFGPATH
+      wine spicecfg.exe -cfgpath $SPICECFGPATH
+      wineserver -w
+      echo "spicecfg exited with code $?"
     else
       # for better compat temporarily set locale to japan
       export LANG="ja_JP.UTF-8"
@@ -246,8 +252,8 @@ pkgs.buildFHSEnv {
       }
 
       # force audio config to match game
-      pw-metadata -n settings 0 clock.force-rate 44100
-      pw-metadata -n settings 0 clock.force-quantum 32
+      pw-metadata -n settings 0 clock.force-rate ${toString sampleRate}
+      pw-metadata -n settings 0 clock.force-quantum ${toString quantum}
 
       niri msg output "$MONITOR" transform 90
       niri msg output "$MONITOR" mode 1920x1080@${toString (refreshRate * 1000)}
@@ -260,9 +266,10 @@ pkgs.buildFHSEnv {
       echo "Launching SOUND VOLTEX ∇ Nabla..."
       cd "$SDVX_HOME/game"
       # pipe output into iconv as the game dumps CP932 (win32 Shift-JIS) to make the output utf8 and readable in terminal
-      PIPEWIRE_RATE=44100 PIPEWIRE_LATENCY="32/44100" pw-jack wine64 spice64.exe -cfgpath $SPICECFGPATH 2>&1 | iconv -f cp932 -t utf-8 -c &
+      PIPEWIRE_RATE=${toString sampleRate} PIPEWIRE_LATENCY="${toString quantum}/${toString sampleRate}" pw-jack wine spice64.exe -cfgpath $SPICECFGPATH 2>&1 | iconv -f cp932 -t utf-8 -c &
       WINE_PID=$!
       wait $WINE_PID
+      wineserver -w
 
       # game closed, kill asphyxia and restore displays
       kill $ASPHYXIA_PID

@@ -102,6 +102,7 @@
     LC_TELEPHONE = "mt_MT.UTF-8";
     LC_TIME = "en_GB.UTF-8";
   };
+  i18n.extraLocales = [ "ja_JP.UTF-8/UTF-8" ];
 
   # enable mDNS
   services.avahi = {
