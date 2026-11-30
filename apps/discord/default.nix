@@ -35,7 +35,6 @@
             fakeProfileThemes.enable = true;
             fixImagesQuality.enable = true;
             fixSpotifyEmbeds.enable = true;
-            fixYoutubeEmbeds.enable = true;
             fullSearchContext.enable = true;
             mentionAvatars.enable = true;
             noDevtoolsWarning.enable = true;
@@ -52,7 +51,6 @@
             viewIcons.enable = true;
             voiceChatDoubleClick.enable = true;
             volumeBooster.enable = true;
-            youtubeAdblock.enable = true;
             webKeybinds = {
               enable = true;
               overrideCommonKeybinds = true;
