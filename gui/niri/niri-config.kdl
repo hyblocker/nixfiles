@@ -332,19 +332,23 @@ window-rule {
 
 // SDVX is a fullscreen borderless game
 window-rule {
-    match app-id="spice64.exe" title="^SOUND VOLTEX.*"
+    match app-id="spice64.exe"
     
     // 1080p -> minimum res
     // default-window-height { fixed 1080; }
     // default-column-width { fixed 1920; }
 
     // for 2256x1504 res (framework 13")
-    default-window-height { fixed 1269; }
-    default-column-width { fixed 2256; }
-    draw-border-with-background false
-    geometry-corner-radius 0
+    
+    min-width 846
+    max-width 846
+    min-height 1504
+    max-height 1504
+
     open-fullscreen true
     open-floating true
+    draw-border-with-background false
+    geometry-corner-radius 0
     background-effect {
         blur false
         xray false
