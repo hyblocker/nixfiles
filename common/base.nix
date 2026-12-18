@@ -37,7 +37,7 @@
   # $ nix search wget
   environment.systemPackages = with pkgs; [
     vim
-    emacs
+    emacs-pgtk
     busybox
     android-tools
     cachix
