@@ -178,6 +178,7 @@
         gtk.enable = true;
         x11.enable = true;
       };
+      gtk.gtk2.force = true;
 
       programs.niri = {
         settings = {
