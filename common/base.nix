@@ -142,12 +142,15 @@
 
   # --- Home Manager ---
   home-manager.users.lux =
-    { pkgs, ... }:
+    { config, ... }:
     {
       home.username = "lux";
       home.homeDirectory = "/home/lux";
       home.stateVersion = "26.05";
       programs.home-manager.enable = true;
+
+      home.file.".emacs".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/common/.emacs";
     };
 
   home-manager.useGlobalPkgs = true;
