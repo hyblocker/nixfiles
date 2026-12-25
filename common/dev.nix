@@ -22,6 +22,7 @@ in
     clangWithLibcxx
     (llvm.clang-tools.override { enableLibcxx = true; })
     llvm.lld
+    llvm.bintools
     pkgs.cmake
     pkgs.ninja
     pkgs.gnumake
@@ -29,5 +30,7 @@ in
     pkgs.nixd
     pkgs.croc
     pkgs.ripgrep
+    pkgs.imhex
+    pkgs.raddbg
   ];
 }

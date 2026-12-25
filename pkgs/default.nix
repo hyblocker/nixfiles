@@ -9,4 +9,5 @@
   hatter-icons = pkgs.callPackage ./icons/hatter-icons.nix { };
   fluxpose = pkgs.callPackage ./fluxpose { };
   sdvx7 = pkgs.callPackage ./sdvx7 { };
+  raddbg = pkgs.callPackage ./raddbg { };
 }
