@@ -13,7 +13,6 @@
       # gui
       prismlauncher
       peazip
-      parsec-bin
       spotify
       # wireshark # broken in nixpkgs for now
       kdePackages.kate
