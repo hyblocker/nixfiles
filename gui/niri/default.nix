@@ -32,7 +32,6 @@
     brightnessctl
     fuzzel
     mako # notification daemon
-    polkit_gnome # sudo gui
 
     qt6.qtwayland
     qt5.qtwayland
@@ -82,16 +81,15 @@
   systemd.user.services.niri-flake-polkit.enable = false;
 
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
-    description = "gnome-polkit-authentication-agent-1";
+    description = "polkit-gnome authentication agent";
+    partOf = [ "graphical-session.target" ];
     wantedBy = [ "graphical-session.target" ];
-    wants = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
     serviceConfig = {
       Type = "simple";
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
       Restart = "on-failure";
       RestartSec = 1;
-      TimeoutStopSec = 10;
     };
   };
 
@@ -116,22 +114,18 @@
     portal = {
       enable = true;
       extraPortals = [
-        pkgs.xdg-desktop-portal-gnome
-        pkgs.xdg-desktop-portal-shana
         pkgs.xdg-desktop-portal-gtk
       ];
       config = {
         common = {
-          default = [
-            "shana"
-            "gtk"
-          ];
+          default = [ "gtk" ];
         };
         niri = {
+          default = [ "gtk" ];
+          "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
           "org.freedesktop.impl.portal.ScreenCast" = [ "gnome" ];
           "org.freedesktop.impl.portal.Screenshot" = [ "gnome" ];
           "org.freedesktop.impl.portal.Settings" = [
-            "gnome"
             "gtk"
           ];
           "org.freedesktop.impl.portal.OpenURI" = [ "gtk" ];
@@ -179,6 +173,18 @@
         x11.enable = true;
       };
       gtk.gtk2.force = true;
+
+      # gtk apps crash when u open kde shit ????
+      xdg.configFile."kded6rc" = {
+        force = true;
+        text = ''
+          [Module-gtkconfig]
+          autoload=false
+
+          [PlasmaBrowserIntegration]
+          shownCount=4
+        '';
+      };
 
       programs.niri = {
         settings = {
